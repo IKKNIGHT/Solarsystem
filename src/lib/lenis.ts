@@ -1,4 +1,4 @@
-import Lenis from '@studio-freight/lenis'
+import Lenis from 'lenis'
 
 let lenis: Lenis | null = null
 
@@ -12,6 +12,7 @@ export function setupSmoothScroll() {
     orientation: 'vertical',
     gestureOrientation: 'vertical',
     wheelMultiplier: 1,
+    autoResize : true,
   })
 
   function raf(time: number) {
