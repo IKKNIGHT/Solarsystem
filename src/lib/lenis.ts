@@ -9,9 +9,8 @@ export function setupSmoothScroll() {
   lenis = new Lenis({
     duration: 1.2,
     smoothWheel: true,
-    smoothTouch: true,
-    direction: 'vertical',
-    gestureDirection: 'vertical',
+    orientation: 'vertical',
+    gestureOrientation: 'vertical',
     wheelMultiplier: 1,
   })
 
