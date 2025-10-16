@@ -1,103 +1,89 @@
-import Image from "next/image";
+'use client'
 
-export default function Home() {
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Sphere, Stars } from '@react-three/drei'
+import { EffectComposer, Bloom } from '@react-three/postprocessing'
+import gsap from 'gsap'
+import ScrollTrigger from 'gsap/ScrollTrigger'
+import { useEffect, useRef } from 'react'
+import * as THREE from 'three'
+
+gsap.registerPlugin(ScrollTrigger)
+
+function Sun() {
+  const sunRef = useRef<THREE.Mesh>(null!)
+  useFrame((_, delta) => {
+    sunRef.current.rotation.y += delta * 0.2
+  })
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <Sphere ref={sunRef} args={[2, 64, 64]}>
+      <meshStandardMaterial
+        emissive={'#ff8a00'}
+        emissiveIntensity={1.8}
+        color={'#ffaa00'}
+        roughness={0.3}
+      />
+    </Sphere>
+  )
+}
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
-  );
+function Scene() {
+  const { camera } = useThree()
+
+  useEffect(() => {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: document.body,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+      },
+    })
+
+    // Camera fly-through animation
+    tl.to(camera.position, { z: 12, duration: 2 })
+      .to(camera.position, { x: 4, y: 2, z: 18, duration: 3 })
+      .to(camera.position, { x: -6, y: -1, z: 25, duration: 3 })
+  }, [camera])
+
+  return (
+    <>
+      <ambientLight intensity={0.2} />
+      <pointLight intensity={2.5} position={[0, 0, 0]} color={'#ffbb55'} />
+      <Stars radius={300} depth={60} count={20000} factor={7} fade />
+      <Sun />
+      <EffectComposer>
+        <Bloom luminanceThreshold={0.2} luminanceSmoothing={0.9} height={300} />
+      </EffectComposer>
+    </>
+  )
+}
+
+export default function Page() {
+  return (
+    <main className="relative h-[300vh] w-full">
+      {/* 3D Canvas */}
+      <Canvas camera={{ position: [0, 0, 8], fov: 50 }}>
+        <Scene />
+      </Canvas>
+
+      {/* Overlay UI */}
+      <section className="absolute top-[25vh] left-[10vw] z-10 max-w-lg">
+        <h1 className="text-6xl font-bold mb-4">☀️ The Sun</h1>
+        <p className="text-gray-300 text-lg leading-relaxed">
+          The Sun is the blazing heart of our Solar System — a sphere of plasma
+          that radiates energy, fuels the planets, and defines time itself.
+        </p>
+      </section>
+
+      <section className="absolute top-[150vh] left-[10vw] z-10 max-w-lg">
+        <h2 className="text-5xl font-bold mb-4">Scroll to Explore →</h2>
+        <p className="text-gray-400 text-lg leading-relaxed">
+          As you move through space, the camera glides past the Sun and into the
+          cosmic depths. Each scroll reveals a new planet, a new story.
+        </p>
+      </section>
+    </main>
+  )
 }
